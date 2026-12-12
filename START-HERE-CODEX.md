@@ -1,0 +1,3 @@
+# Převzetí projektu v Codexu
+Otevři tuto složku jako projekt v Codexu. Zadej: „Přečti AGENTS.md a docs/handoff/REQUIREMENTS.md a ACCEPTANCE.md. Dokonči SKLAD 0.9 RC podle schváleného zadání. Nejprve ověř baseline, potom skutečně implementuj a testuj, vytvoř distribuce a dolož výsledky. Nezastavuj se u plánu. Nové nejasnosti konzultuj.“
+Výchozí kód je nezměněný 0.9-dev DEMO. Historické dokumenty mohou být zastaralé; přednost má handoff. Demo: admin / DemoSklad2027!, skladnik / DemoSkladnik2027!. Nikdy nepoužívat demo hesla v produkci. Čistý balíček původní verze je v docs/handoff/baseline/. Nativní testy a CI dosud neprovedeny.

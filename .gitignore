@@ -3,9 +3,11 @@
 __pycache__/
 *.pyc
 data/
+
 build/
 dist/
 release/
 *.spec
 .PyInstaller/
 tmp/
+tests/fixtures/*.db

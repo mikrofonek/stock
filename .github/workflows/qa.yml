@@ -1,0 +1,69 @@
+name: SKLAD QA and native packages
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      publish_artifacts:
+        description: Upload generated synthetic QA and package artifacts (owner approval required)
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: "1"
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt pyinstaller
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - run: python check_startup.py
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.publish_artifacts
+        with:
+          name: qa-${{ matrix.os }}
+          path: |
+            docs/qa
+            docs/*.png
+          if-no-files-found: warn
+  packages:
+    needs: tests
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PATH += ';C:\Program Files (x86)\Inno Setup 6'
+          python build_release.py --native
+      - if: runner.os == 'macOS'
+        run: |
+          python build_release.py --native
+          python tests/run_native.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_artifacts
+        with:
+          name: packages-${{ matrix.os }}
+          path: |
+            release/*.zip
+            release/*.dmg
+            release/*.exe
+            release/manifest.json

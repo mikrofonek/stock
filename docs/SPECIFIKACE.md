@@ -1,0 +1,6 @@
+# Business a architektura
+Cíl: český lokální sklad pro 100–1000 karet, jeden počítač Windows 10, více skladníků a jeden administrátor. Materiál a náhradní díly, více skladů, regály a police, různé MJ, ceny bez DPH v CZK. Vícepoložkové příjemky a výdejky, převodky, inventury, partneři, stav množství a hodnoty k datu, FIFO, zákaz záporných stavů, zpětné doklady, roční uzávěrka, Excel import karet/partnerů/zásob/historie, export, A4/PDF, zálohy. Začínáme bez historických dat.
+## Implementace 0.1
+HTTP server standardní knihovny, SQLite, HTML/CSS, PBKDF2 hesla, paměťové relace a CSRF. Databáze: users, items, locations, partners, docs, lines. Pohyby jsou odvozeny z neměnných dokladů; FIFO replay chronologicky podle dne a ID. Množství a cena jsou celá čísla v tisícinách, hodnota v miliontinách Kč; zaokrouhlení pouze při zobrazení. Doklad a validace celé historie v jedné transakci. Číslování P/V podle roku data pohybu. Žádná data nejsou předvyplněna.
+## Otevřená rozhodnutí
+FIFO podle umístění versus celého skladu; pořadí v rámci dne; zaokrouhlení účetních dokladů; pravidla převodek a uzávěrek; oprávnění k číselníkům; rozsah importních šablon. Prototyp volí FIFO po umístění, pořadí podle ID a tři desetinná místa. Nejde o schválená finální pravidla.

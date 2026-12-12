@@ -1,0 +1,150 @@
+{
+  "run_id": 48971342777,
+  "commit": "bd49efb2fdc5b970507447f5ee2fa15ec4d53377",
+  "url": "https://github.com/mikrofonek/stock/actions/runs/48971342777",
+  "status": "PASS",
+  "tests_per_job": 67,
+  "browsers": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "jobs": [
+    {
+      "id": 150622655530,
+      "name": "tests (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150622655758,
+      "name": "tests (macos-15)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150622655780,
+      "name": "tests (macos-15-intel)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150622655892,
+      "name": "tests (windows-latest)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150623945929,
+      "name": "packages (macos-15)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150623945949,
+      "name": "packages (macos-15-intel)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150623945956,
+      "name": "packages (windows-latest)",
+      "conclusion": "success"
+    }
+  ],
+  "native_results": [
+    {
+      "job_id": 150623945929,
+      "name": "macos-arm64",
+      "results": [
+        {
+          "variant": "DEMO",
+          "status": "PASS",
+          "platform": "macOS-15.8.3-arm64-arm-64bit",
+          "python_in_path": false,
+          "source_sha256": "27ba74f96c6fc36fd5114a7f7948401c00e19e1765d07fa304f070cb01976b24",
+          "binary": "/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/sklad-native-c6txfh14/Applications/SKLAD-DEMO.app/Contents/MacOS/SKLAD-DEMO: Mach-O 64-bit executable arm64",
+          "initial_cards": 102,
+          "cards_after_test": 102,
+          "clean_install_from_dmg": true,
+          "pdf_export": true,
+          "xlsx_export": true,
+          "data_survived_uninstall": true
+        },
+        {
+          "variant": "CLEAN",
+          "status": "PASS",
+          "platform": "macOS-15.8.3-arm64-arm-64bit",
+          "python_in_path": false,
+          "source_sha256": "27ba74f96c6fc36fd5114a7f7948401c00e19e1765d07fa304f070cb01976b24",
+          "binary": "/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/sklad-native-rfeet_cd/Applications/SKLAD-CLEAN.app/Contents/MacOS/SKLAD-CLEAN: Mach-O 64-bit executable arm64",
+          "initial_cards": 0,
+          "cards_after_test": 1,
+          "clean_install_from_dmg": true,
+          "pdf_export": true,
+          "xlsx_export": true,
+          "data_survived_uninstall": true
+        }
+      ]
+    },
+    {
+      "job_id": 150623945949,
+      "name": "macos-intel",
+      "results": [
+        {
+          "variant": "DEMO",
+          "status": "PASS",
+          "platform": "macOS-15.8.3-x86_64-i386-64bit",
+          "python_in_path": false,
+          "source_sha256": "27ba74f96c6fc36fd5114a7f7948401c00e19e1765d07fa304f070cb01976b24",
+          "binary": "/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/sklad-native-qc1zfm7_/Applications/SKLAD-DEMO.app/Contents/MacOS/SKLAD-DEMO: Mach-O 64-bit executable x86_64",
+          "initial_cards": 102,
+          "cards_after_test": 102,
+          "clean_install_from_dmg": true,
+          "pdf_export": true,
+          "xlsx_export": true,
+          "data_survived_uninstall": true
+        },
+        {
+          "variant": "CLEAN",
+          "status": "PASS",
+          "platform": "macOS-15.8.3-x86_64-i386-64bit",
+          "python_in_path": false,
+          "source_sha256": "27ba74f96c6fc36fd5114a7f7948401c00e19e1765d07fa304f070cb01976b24",
+          "binary": "/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/sklad-native-h1dk_e8f/Applications/SKLAD-CLEAN.app/Contents/MacOS/SKLAD-CLEAN: Mach-O 64-bit executable x86_64",
+          "initial_cards": 0,
+          "cards_after_test": 1,
+          "clean_install_from_dmg": true,
+          "pdf_export": true,
+          "xlsx_export": true,
+          "data_survived_uninstall": true
+        }
+      ]
+    },
+    {
+      "job_id": 150623945956,
+      "name": "windows-server",
+      "results": [
+        {
+          "variant": "DEMO",
+          "status": "PASS",
+          "platform": "Windows-2025Server-10.0.26100-SP0",
+          "windows_10_11_certified": false,
+          "source_sha256": "f69f698f9fde630a3b6391db84234020117dc64db1601ee420cf8d29bf12d924",
+          "initial_cards": 102,
+          "pdf_export": true,
+          "xlsx_export": true,
+          "python_in_path": false,
+          "data_survived_uninstall": true
+        },
+        {
+          "variant": "CLEAN",
+          "status": "PASS",
+          "platform": "Windows-2025Server-10.0.26100-SP0",
+          "windows_10_11_certified": false,
+          "source_sha256": "f69f698f9fde630a3b6391db84234020117dc64db1601ee420cf8d29bf12d924",
+          "initial_cards": 0,
+          "pdf_export": true,
+          "xlsx_export": true,
+          "python_in_path": false,
+          "data_survived_uninstall": true
+        }
+      ]
+    }
+  ],
+  "artifact_upload": false
+}

@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/mikrofonek/stock",
+  "scope": "Reviewed UTF-8 source code and documentation only",
+  "binary_files_uploaded": 0,
+  "database_files_uploaded": 0,
+  "original_archives_uploaded": 0,
+  "artifact_upload_on_push": false,
+  "public_transfer_review": "Original binary upload rejected; narrower source-only transfer approved by automatic review",
+  "tested_commit": "bd49efb2fdc5b970507447f5ee2fa15ec4d53377",
+  "successful_ci_run": 48971342777,
+  "initial_source_commit": "93571931d4b56769096b2d1edf37666a8550dde7"
+}

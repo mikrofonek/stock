@@ -12,14 +12,14 @@ Implementační důkazy a výsledky jsou v docs/COVERAGE.md a docs/QA-REPORT.md.
 - Účty, role, reset a vynucená změna hesla, deaktivace bez mazání historie, ochrana posledního administrátora.
 - Lokální Chart.js, grafy a analýzy, minima a informativní nákupní doporučení, ležáky, ABC, ceny, partneři, Excel/PDF/PNG.
 - Flask/Waitress, modularizace služeb, migrace, dokumentace v aplikaci, uživatelská/admin/technická příručka a databázový model.
-- Skutečné DEMO/CLEAN PyCharm ZIP a macOS ARM64 aplikace/DMG, zdroje a CI pro Windows/Intel, dokumentační a QA archivy.
+- Skutečné DEMO/CLEAN PyCharm ZIP a macOS ARM64 aplikace/DMG, dokumentační a QA archivy.
+- GitHub Actions skutečně spuštěné: 67 testů na každém ze čtyř OS, Chromium/Firefox/WebKit. Nativní sestavení a instalační/runtime testy Windows Server a macOS ARM64/Intel, obě varianty PASS.
 
 ## Povinné otevřené akceptační položky
 
-- Spustit GitHub Actions po připojení účtu k poskytnutému repozitáři mikrofonek/stock; do té doby CI není PASS.
-- Skutečně sestavit a ověřit Windows Setup EXE a macOS Intel DMG na nativních runnerech. Místní ARM sestavení je nenahrazuje.
+- Uchovat a předat Windows Setup EXE a macOS Intel DMG z CI. Soubory jsou sestavené a nativně otestované, ale upload artefaktů čeká na schválení veřejného rozsahu po dřívějším zamítnutí binárního přenosu.
 - Nativní provozní test Windows 10 a Windows 11; vlastník zatím nemá tyto systémy k dispozici. Windows Server CI není náhradou.
-- Úspěšné GUI testy Firefoxu; lokální browser selhává při inicializaci sandboxu. Chromium/WebKit mají samostatný protokol.
+- Lokální omezení testovacího Firefoxu na macOS 27.2.1 zůstává zaznamenané. Povinné GUI scénáře Firefoxu již prošly na čtyřech CI systémech; nejsou vedené jako neprovedené.
 - Nezávislý penetrační audit. Vlastní bezpečnostní regrese je provedena, nezávislý audit nikoli.
 - Vlastnická uživatelská akceptace a závěrečné schválení všech 56 požadavků podle Definition of Done.
 

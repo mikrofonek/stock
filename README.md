@@ -30,8 +30,10 @@ python build_release.py --native
 python tests/run_native.py
 ```
 
-Velký test používá skutečný přenos přibližně 5 GB a potřebuje přes 10 GB volného místa; pracuje výhradně v dočasné složce. run_native.py na macOS testuje instalaci ze skutečných DMG. Pro Windows je potřeba Inno Setup 6. Testy všech platforem a nativní sestavení jsou připravené také v GitHub Actions; skutečný výsledek se dokládá odkazem a artefakty, nikoli existencí YAML.
+Velký test používá skutečný přenos přibližně 5 GB a potřebuje přes 10 GB volného místa; pracuje výhradně v dočasné složce. run_native.py na macOS testuje instalaci ze skutečných DMG. Pro Windows je potřeba Inno Setup 6. V GitHub Actions skutečně prošlo 67 testů na Ubuntu 24.04, macOS 15 ARM64/Intel a Windows Serveru, se všemi třemi prohlížeči. Nativní Windows instalátor má také skutečný instalační a odinstalační test. Konkrétní revizi a výsledky jednotlivých nativních běhů uvádí QA-REPORT.md; Windows Server nenahrazuje Windows 10/11.
 
-Aktuální Mac má problém se spuštěním testovacího Firefoxu; selhání je zachované v protokolu. Lokální běh `SKLAD_GUI_ENGINES=chromium,webkit python -m unittest discover -s tests -v` je výslovně jen ověření těchto dvou enginů. Není náhradou požadovaného Firefox testu.
+Aktuální Mac má problém se spuštěním testovacího Firefoxu; selhání je zachované v protokolu. Lokální běh `SKLAD_GUI_ENGINES=chromium,webkit python -m unittest discover -s tests -v` je výslovně jen ověření těchto dvou enginů. Úspěšný Firefox je doložen samostatně v CI, lokální omezení zůstává zaznamenané.
 
 Příručky jsou v docs i v Nápovědě aplikace: USER_MANUAL.md, ADMIN_MANUAL.md, TECHNICAL.md, DATABASE.md. Schválené zadání a design zůstávají v docs/handoff. Historické TEST-RESULTS soubory dokládají dřívější sestavy a nejsou potvrzením aktuálního RC.
+
+Vývojové balíčky nemají certifikát vydavatele ani notarizaci Apple. Nativní instalační testy ověřují vlastní aplikaci a zachování dat; neověřují stažení s příznakem karantény ani důvěryhodnost vydavatele v Gatekeeperu/SmartScreenu. Vlastnický průchod je připraven v docs/ACCEPTANCE-PROTOCOL.md a čeká na skutečné provedení.

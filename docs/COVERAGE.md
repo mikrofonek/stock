@@ -1,6 +1,6 @@
 # Matice pokrytí všech 56 požadavků
 
-Stav rozlišuje implementaci od konečné akceptace. PASS níže znamená doložené uvedené lokální ověření, nikoli splnění celého DoD. Firefox, externí platformy, CI a vlastnická akceptace se vedou samostatně v QA-REPORT.md. „DOPLNIT“ označuje nedostatečně pokrytou hranici/scénář; nesmí být vydávána za plnou akceptaci.
+Stav rozlišuje implementaci od konečné akceptace. PASS níže znamená doložené uvedené lokální ověření, nikoli splnění celého DoD. Jednotlivé platformy, CI a vlastnická akceptace se vedou samostatně v QA-REPORT.md. „DOPLNIT“ označuje nedostatečně pokrytou hranici/scénář; nesmí být vydávána za plnou akceptaci.
 
 | ID | Požadavek | Stav ověření | Důkaz / zbývá |
 |---|---|---|---|
@@ -54,8 +54,8 @@ Stav rozlišuje implementaci od konečné akceptace. PASS níže znamená dolož
 | REQ-48 | Databázový model | PASS (lokální scénář) | docs/DATABASE.md; schema.sql a schema_updates.py |
 | REQ-49 | Dokumentace v aplikaci | PASS (lokální scénář) | test_features.test_manual_links_and_statistics_exports; GUI manual |
 | REQ-50 | PyCharm projekt | PASS (lokální scénář) | qa/pycharm-zips.json: skutečná CRC kontrola a startup rozbalených DEMO/CLEAN projektů |
-| REQ-51 | Windows instalátor | BLOCKED | BUILD-WINDOWS.bat + installer.iss + skutečný CI výsledek dosud chybí |
-| REQ-52 | macOS spuštění | BLOCKED | qa/native-macos.json; skutečný DMG / ARM64; Intel čeká na CI |
+| REQ-51 | Windows instalátor | PASS na Serveru / klientské OS BLOCKED | qa/ci-ee14848.json: skutečná kompilace, instalace, runtime, odinstalace obou EXE na Windows Server 2025; Windows 10/11 zbývají |
+| REQ-52 | macOS spuštění | PASS na ARM64 i Intel | qa/native-macos.json: skutečný M1; qa/ci-native-1904dac.json: obě architektury a varianty z DMG bez systémového Pythonu |
 | REQ-53 | Modularizace služeb | PASS (lokální scénář) | ledger, accounts, backups, workbooks, reports, analytics, runtime, moduly webu |
 | REQ-54 | Migrace schématu | PASS (lokální scénář) | test_recovery; schema_updates verze 3; snapshot před migrací |
 | REQ-55 | Produkční webový server | PASS (lokální scénář) | test_quality skutečný Waitress HTTP; test_concurrency; native-macos |
@@ -63,7 +63,7 @@ Stav rozlišuje implementaci od konečné akceptace. PASS níže znamená dolož
 
 ## Q-01 až Q-26
 
-Q-01/02: inventurní přebytek zadává skladník v soupisu, potvrzuje admin; manko FIFO. Q-03: cutoff testy. Q-04/05/08/09: ledger.close/inventory a uzamčení. Q-06/07/12/13: storno s důvodem, adminem, původní vrstvy, řada S. Q-10/11: aktivace karet s kontrolou nulové zásoby. Q-14/15/16/17: Flask/Waitress, SQLite, lokální Chart.js a migrace. Q-18: skutečný 5GB přenos. Q-19/20: nativní data mimo program a zachování při odinstalování. Q-21: oddělené DEMO/CLEAN. Q-22/24: Windows a Intel dosud BLOCKED. Q-23/25: nativní ARM64 bez systémového Pythonu PASS. Q-26: workflow připraven; skutečný stav CI v QA-REPORT.md.
+Q-01/02: inventurní přebytek zadává skladník v soupisu, potvrzuje admin; manko FIFO. Q-03: cutoff testy. Q-04/05/08/09: ledger.close/inventory a uzamčení. Q-06/07/12/13: storno s důvodem, adminem, původní vrstvy, řada S. Q-10/11: aktivace karet s kontrolou nulové zásoby. Q-14/15/16/17: Flask/Waitress, SQLite, lokální Chart.js a migrace. Q-18: skutečný 5GB přenos. Q-19/20: nativní data mimo program a zachování při odinstalování. Q-21: oddělené DEMO/CLEAN. Q-22: Windows Server nativně PASS, klientské Windows 10/11 BLOCKED. Q-24: Intel DMG a skutečný nativní runtime obou variant PASS. Q-23/25: nativní ARM64 bez systémového Pythonu PASS. Q-26: workflow skutečně spuštěn; skutečný stav CI v QA-REPORT.md.
 
 ## FIFO-01 až FIFO-13
 

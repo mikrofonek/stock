@@ -1,0 +1,45 @@
+{
+  "run_id": 48970181718,
+  "commit": "ee14848ec4b09cdf6ccd9b692a70fe35106cfbc9",
+  "url": "https://github.com/mikrofonek/stock/actions/runs/48970181718",
+  "tests": {
+    "windows": "PASS",
+    "macos_arm64": "PASS",
+    "macos_intel": "PASS",
+    "ubuntu_24_04": "PASS",
+    "tests_per_job": 67,
+    "browsers": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ]
+  },
+  "native_windows": [
+    {
+      "variant": "DEMO",
+      "status": "PASS",
+      "platform": "Windows-2025Server-10.0.26100-SP0",
+      "windows_10_11_certified": false,
+      "source_sha256": "a1eff661a361c39ad4c102d4e035d50fc476b7e856d383779c456c70ebe41511",
+      "initial_cards": 102,
+      "pdf_export": true,
+      "xlsx_export": true,
+      "python_in_path": false,
+      "data_survived_uninstall": true
+    },
+    {
+      "variant": "CLEAN",
+      "status": "PASS",
+      "platform": "Windows-2025Server-10.0.26100-SP0",
+      "windows_10_11_certified": false,
+      "source_sha256": "a1eff661a361c39ad4c102d4e035d50fc476b7e856d383779c456c70ebe41511",
+      "initial_cards": 0,
+      "pdf_export": true,
+      "xlsx_export": true,
+      "python_in_path": false,
+      "data_survived_uninstall": true
+    }
+  ],
+  "native_mac": "FAIL: output directory missing in test script after successful DMG builds; fixed in subsequent commit",
+  "artifact_upload": false
+}

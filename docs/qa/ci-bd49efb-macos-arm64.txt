@@ -1,0 +1,111 @@
+Source: https://github.com/mikrofonek/stock/actions/runs/48971342777
+Commit: bd49efb2fdc5b970507447f5ee2fa15ec4d53377
+Job: 150622655758
+Unit-test section extracted from actual GitHub job log; setup and checkout credentials omitted.
+
+2026-12-12T11:57:41.1948910Z test_abc_80_95_100_and_ranking_metrics (test_analytics.Analytics.test_abc_80_95_100_and_ranking_metrics) ... ok
+2026-12-12T11:57:41.2127650Z test_consumption_excludes_transfers_and_inventory_and_offsets_storno (test_analytics.Analytics.test_consumption_excludes_transfers_and_inventory_and_offsets_storno) ... ok
+2026-12-12T11:57:41.2348710Z test_minimum_idle_history_price_and_partner_filters (test_analytics.Analytics.test_minimum_idle_history_price_and_partner_filters) ... ok
+2026-12-12T11:57:42.0790920Z test_failure_after_install_rolls_back (test_backups.Backups.test_failure_after_install_rolls_back) ... ok
+2026-12-12T11:57:43.8199130Z test_invalid_sqlite_and_incompatible_schema (test_backups.Backups.test_invalid_sqlite_and_incompatible_schema) ... ok
+2026-12-12T11:57:44.0954350Z test_local_backup_integrity_retention_and_permissions (test_backups.Backups.test_local_backup_integrity_retention_and_permissions) ... ok
+2026-12-12T11:57:45.7429620Z test_non_integer_ledger_and_unusable_credentials_are_rejected (test_backups.Backups.test_non_integer_ledger_and_unusable_credentials_are_rejected) ... ok
+2026-12-12T11:57:46.3215910Z test_oversize_and_disk_space_preflight (test_backups.Backups.test_oversize_and_disk_space_preflight) ... ok
+2026-12-12T11:57:47.2560620Z test_roundtrip_bounded_and_progress (test_backups.Backups.test_roundtrip_bounded_and_progress) ... ok
+2026-12-12T11:57:47.5164310Z test_upload_offset_owner_size_and_abort (test_backups.Backups.test_upload_offset_owner_size_and_abort) ... ok
+2026-12-12T11:57:48.9573060Z test_wrong_password_tamper_truncation_and_trailing_data (test_backups.Backups.test_wrong_password_tamper_truncation_and_trailing_data) ... ok
+2026-12-12T11:57:49.8659260Z test_twenty_simultaneous_receipts_have_unique_numbers_and_full_stock (test_concurrency.Concurrency.test_twenty_simultaneous_receipts_have_unique_numbers_and_full_stock) ... Task queue depth is 1
+2026-12-12T11:57:49.8684360Z Task queue depth is 2
+2026-12-12T11:57:49.8687800Z Task queue depth is 3
+2026-12-12T11:57:49.8692570Z Task queue depth is 4
+2026-12-12T11:57:49.8694520Z Task queue depth is 4
+2026-12-12T11:57:49.8767500Z Task queue depth is 4
+2026-12-12T11:57:49.8875010Z Task queue depth is 4
+2026-12-12T11:57:49.8922320Z Task queue depth is 4
+2026-12-12T11:57:49.8996870Z Task queue depth is 4
+2026-12-12T11:57:49.9074670Z Task queue depth is 4
+2026-12-12T11:57:49.9275010Z Task queue depth is 4
+2026-12-12T11:57:49.9398080Z Task queue depth is 4
+2026-12-12T11:57:49.9529650Z Task queue depth is 4
+2026-12-12T11:57:49.9594790Z Task queue depth is 4
+2026-12-12T11:57:49.9615810Z Task queue depth is 4
+2026-12-12T11:57:49.9698650Z Task queue depth is 4
+2026-12-12T11:57:49.9741740Z Task queue depth is 4
+2026-12-12T11:57:49.9775520Z Task queue depth is 4
+2026-12-12T11:57:49.9824180Z Task queue depth is 4
+2026-12-12T11:57:49.9842650Z Task queue depth is 4
+2026-12-12T11:57:49.9891190Z Task queue depth is 4
+2026-12-12T11:57:50.0064610Z Task queue depth is 4
+2026-12-12T11:57:50.0228820Z Task queue depth is 4
+2026-12-12T11:57:50.0264340Z Task queue depth is 4
+2026-12-12T11:57:50.0346710Z Task queue depth is 4
+2026-12-12T11:57:50.0535430Z Task queue depth is 4
+2026-12-12T11:57:50.0603870Z Task queue depth is 4
+2026-12-12T11:57:50.0748500Z Task queue depth is 4
+2026-12-12T11:57:50.0943080Z Task queue depth is 4
+2026-12-12T11:57:50.0958330Z Task queue depth is 4
+2026-12-12T11:57:50.1137740Z Task queue depth is 4
+2026-12-12T11:57:50.2663650Z ok
+2026-12-12T11:57:50.7300860Z test_seed (test_demo.Demo.test_seed) ... ok
+2026-12-12T11:57:50.9302610Z test_transfer_and_backup (test_extensions.Extensions.test_transfer_and_backup) ... ok
+2026-12-12T11:57:52.1328770Z test_accounts_force_change_preserve_last_admin_and_audit (test_features.Features.test_accounts_force_change_preserve_last_admin_and_audit) ... ok
+2026-12-12T11:57:52.5472680Z test_bad_last_row_does_not_save_first_row (test_features.Features.test_bad_last_row_does_not_save_first_row) ... ok
+2026-12-12T11:57:53.0143790Z test_complete_export_material_detail_and_audit (test_features.Features.test_complete_export_material_detail_and_audit) ... ok
+2026-12-12T11:57:53.5870070Z test_corrected_document_is_linked_and_cannot_precede_storno (test_features.Features.test_corrected_document_is_linked_and_cannot_precede_storno) ... ok
+2026-12-12T11:57:54.0528000Z test_csrf_dns_rebinding_and_inactive_session (test_features.Features.test_csrf_dns_rebinding_and_inactive_session) ... ok
+2026-12-12T11:57:54.4526930Z test_escaped_select_and_sql_injection_login (test_features.Features.test_escaped_select_and_sql_injection_login) ... ok
+2026-12-12T11:57:54.8978090Z test_excel_web_requires_confirmation (test_features.Features.test_excel_web_requires_confirmation) ... ok
+2026-12-12T11:57:55.3501180Z test_formula_rejected_and_export_uses_literal_strings (test_features.Features.test_formula_rejected_and_export_uses_literal_strings) ... ok
+2026-12-12T11:57:55.8146300Z test_large_document_rows_and_import_opening_transfer_inventory (test_features.Features.test_large_document_rows_and_import_opening_transfer_inventory) ... ok
+2026-12-12T11:57:56.4099290Z test_manual_links_and_statistics_exports (test_features.Features.test_manual_links_and_statistics_exports) ... ok
+2026-12-12T11:57:56.8411220Z test_multirow_rollback_and_cancellation_pdf (test_features.Features.test_multirow_rollback_and_cancellation_pdf) ... ok
+2026-12-12T11:57:57.2811080Z test_preview_atomic_documents_and_no_side_effects (test_features.Features.test_preview_atomic_documents_and_no_side_effects) ... ok
+2026-12-12T11:57:57.6565460Z test_surplus_requires_explicit_price (test_features.Features.test_surplus_requires_explicit_price) ... ok
+2026-12-12T11:57:58.2890300Z test_transfer_inventory_continuing_operation_and_closure_through_forms (test_features.Features.test_transfer_inventory_continuing_operation_and_closure_through_forms) ... ok
+2026-12-12T11:57:59.7262550Z test_worker_must_change_password_before_any_operation (test_features.Features.test_worker_must_change_password_before_any_operation) ... ok
+2026-12-12T11:58:00.5882470Z test_zero_prices_and_legacy_number_gaps (test_features.Features.test_zero_prices_and_legacy_number_gaps) ... ok
+2026-12-12T11:58:00.6096390Z test_backdate (test_fifo.FIFO.test_backdate) ... ok
+2026-12-12T11:58:00.6292500Z test_fifo (test_fifo.FIFO.test_fifo) ... ok
+2026-12-12T11:58:00.6488640Z test_negative (test_fifo.FIFO.test_negative) ... ok
+2026-12-12T11:58:00.6667400Z test_transfer_origin (test_fifo04.WarehouseFIFO.test_transfer_origin) ... ok
+2026-12-12T11:58:00.7282430Z test_warehouse_not_shelf (test_fifo04.WarehouseFIFO.test_warehouse_not_shelf) ... ok
+2026-12-12T11:58:33.0840670Z test_three_engines_day_and_night (test_gui.Visual.test_three_engines_day_and_night) ... ok
+2026-12-12T11:58:33.2122490Z test_consumed_receipt_cannot_be_cancelled (test_ledger.Ledger.test_consumed_receipt_cannot_be_cancelled) ... ok
+2026-12-12T11:58:33.2271890Z test_full_inventory_and_closure_keep_layers (test_ledger.Ledger.test_full_inventory_and_closure_keep_layers) ... ok
+2026-12-12T11:58:33.2395970Z test_inventory_after_year_end_and_continuing_operations (test_ledger.Ledger.test_inventory_after_year_end_and_continuing_operations) ... ok
+2026-12-12T11:58:33.2525150Z test_inventory_must_include_stock_and_all_warehouses (test_ledger.Ledger.test_inventory_must_include_stock_and_all_warehouses) ... ok
+2026-12-12T11:58:33.2634570Z test_issue_cancellation_restores_original_price_and_date (test_ledger.Ledger.test_issue_cancellation_restores_original_price_and_date) ... ok
+2026-12-12T11:58:33.2744480Z test_ordinary_inventory_is_allowed_outside_annual_window (test_ledger.Ledger.test_ordinary_inventory_is_allowed_outside_annual_window) ... ok
+2026-12-12T11:58:33.2855490Z test_reason_and_admin_required (test_ledger.Ledger.test_reason_and_admin_required) ... ok
+2026-12-12T11:58:33.2963750Z test_transfer_document_and_cancellation (test_ledger.Ledger.test_transfer_document_and_cancellation) ... ok
+2026-12-12T11:58:33.2965760Z test_decimal (test_numbers.Numbers.test_decimal) ... ok
+2026-12-12T11:58:33.2966140Z test_escape (test_numbers.Numbers.test_escape) ... ok
+2026-12-12T11:58:33.2966590Z test_money (test_numbers.Numbers.test_money) ... ok
+2026-12-12T11:58:33.2967030Z test_negative (test_numbers.Numbers.test_negative) ... ok
+2026-12-12T11:58:33.2967510Z test_precision (test_numbers.Numbers.test_precision) ... ok
+2026-12-12T11:58:33.2967910Z test_zero (test_numbers.Numbers.test_zero) ... ok
+2026-12-12T11:58:35.7627990Z test_01_gui (test_quality.Quality.test_01_gui) ... ok
+2026-12-12T11:58:36.3495580Z test_02_security_regression (test_quality.Quality.test_02_security_regression) ... ok
+2026-12-12T11:58:37.3969260Z test_03_performance (test_quality.Quality.test_03_performance) ... ok
+2026-12-12T11:58:38.2715380Z test_background_restore_in_empty_installation (test_recovery.Recovery.test_background_restore_in_empty_installation) ... ok
+2026-12-12T11:58:38.2819420Z test_interrupted_decryption_and_upload_are_cleaned_on_restart (test_recovery.Recovery.test_interrupted_decryption_and_upload_are_cleaned_on_restart) ... ok
+2026-12-12T11:58:38.2923010Z test_interrupted_install_recovers_on_startup (test_recovery.Recovery.test_interrupted_install_recovers_on_startup) ... ok
+2026-12-12T11:58:38.9696120Z test_legacy_migration_preserves_data_and_creates_backup (test_recovery.Recovery.test_legacy_migration_preserves_data_and_creates_backup) ... ok
+2026-12-12T11:58:39.1526310Z test_scheduler_uses_integrity_and_reports_failure (test_recovery.Recovery.test_scheduler_uses_integrity_and_reports_failure) ... ok
+2026-12-12T11:58:39.5693770Z test_a4_pagination_and_complete_czech_text (test_reports.Reports.test_a4_pagination_and_complete_czech_text) ... ok
+2026-12-12T11:58:39.6029760Z test_launcher_syntax (test_startup.Startup.test_launcher_syntax) ... ok
+2026-12-12T11:58:39.7885560Z test_missing_dependencies (test_startup.Startup.test_missing_dependencies) ... ok
+2026-12-12T11:58:40.3081640Z test_preflight (test_startup.Startup.test_preflight) ... ok
+2026-12-12T11:58:40.3082360Z test_brand (test_ui08.UI.test_brand) ... ok
+2026-12-12T11:58:40.3089540Z test_tiles (test_ui08.UI.test_tiles) ... ok
+2026-12-12T11:58:40.4904040Z test_report (test_v07.V07.test_report) ... ok
+2026-12-12T11:58:41.7054900Z test_transfer (test_v07.V07.test_transfer) ... ok
+2026-12-12T11:58:41.7190320Z test_backdating (test_v09.InventoryRules.test_backdating) ... ok
+2026-12-12T11:58:41.7196570Z 
+2026-12-12T11:58:41.7204900Z 102 karet, 62 dokladů, hodnota 1 646 740,00 Kč
+2026-12-12T11:58:41.7216150Z ----------------------------------------------------------------------
+2026-12-12T11:58:41.7217210Z Ran 67 tests in 60.521s
+2026-12-12T11:58:41.7217670Z 
+2026-12-12T11:58:41.7218130Z OK
+2026-12-12T11:58:41.7219340Z 102 karet, 62 dokladů, hodnota 1 646 740,00 Kč
+2026-12-12T11:58:41.7220980Z PERF 100000 pohybů: FIFO 0.4163 s; příprava 0.6263 s

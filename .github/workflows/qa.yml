@@ -1,6 +1,10 @@
 name: SKLAD QA and native packages
 on:
   push:
+    paths-ignore:
+      - 'docs/qa/**'
+      - 'docs/QA-REPORT.md'
+      - 'docs/COVERAGE.md'
   workflow_dispatch:
     inputs:
       publish_artifacts:
@@ -14,10 +18,11 @@ env:
   PYTHONUTF8: "1"
 jobs:
   tests:
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15, macos-15-intel, ubuntu-latest]
+        os: [windows-latest, macos-15, macos-15-intel, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +42,7 @@ jobs:
             docs/*.png
           if-no-files-found: warn
   packages:
+    timeout-minutes: 30
     needs: tests
     strategy:
       fail-fast: false
@@ -54,6 +60,7 @@ jobs:
         run: |
           $env:PATH += ';C:\Program Files (x86)\Inno Setup 6'
           python build_release.py --native
+          python tests/run_native_windows.py
       - if: runner.os == 'macOS'
         run: |
           python build_release.py --native

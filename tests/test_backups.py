@@ -99,7 +99,8 @@ class Backups(unittest.TestCase):
         folder = self.root / 'backups'
         b = backups.snapshot(self.db, folder)
         self.assertTrue(backups.verify_snapshot(b))
-        self.assertEqual(b.stat().st_mode & 0o777, 0o600)
+        if os.name=='posix': self.assertEqual(b.stat().st_mode & 0o777, 0o600)
+        # Windows access is governed by inherited profile-directory ACLs, not POSIX mode bits.
         os.utime(b, (1, 1))
         os.utime(b.with_suffix('.json'), (1, 1))
         recent = backups.snapshot(self.db, folder)

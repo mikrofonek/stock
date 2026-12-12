@@ -6,5 +6,10 @@ class Startup(unittest.TestCase):
  def test_missing_dependencies(self):
   p=subprocess.run([sys.executable,'-S','check_startup.py','--dependencies'],capture_output=True,text=True); self.assertNotEqual(p.returncode,0); self.assertIn('Kontrola spuštění selhala',p.stderr)
  def test_launcher_syntax(self):
-  if not shutil.which('bash'): self.skipTest('bash unavailable')
-  subprocess.run(['bash','-n','start-macos.command'],check=True)
+  shell=shutil.which('bash')
+  if os.name=='nt':
+   git=shutil.which('git')
+   candidate=Path(git).parent.parent/'bin/bash.exe' if git else None
+   if candidate and candidate.is_file(): shell=str(candidate)
+  if not shell: self.skipTest('bash unavailable')
+  subprocess.run([shell,'-n','start-macos.command'],check=True)

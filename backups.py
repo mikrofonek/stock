@@ -134,7 +134,7 @@ def snapshot(db, folder):
             raise ValueError('Kontrola zálohy selhala.')
         dest.close()
         dest = None
-        with tmp.open('rb') as f:
+        with tmp.open('r+b') as f:
             os.fsync(f.fileno())
         name = 'sklad-' + datetime.now().strftime('%Y%m%d-%H%M%S-%f') + '.db'
         target = folder / name

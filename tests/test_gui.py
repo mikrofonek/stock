@@ -35,7 +35,7 @@ class Visual(unittest.TestCase):
                             page.locator('form[action="/login"] [name=password]').fill('DemoSklad2027!')
                             page.locator('form[action="/login"] button').click()
                             page.get_by_role('heading',name='Přehled skladu',exact=True).wait_for()
-                            for path,label in [('/','dashboard'),('/receipt','receipt'),('/issue','issue'),('/transfer','transfer'),('/inventory','inventory'),('/stock','stock'),('/items','items'),('/analytics','analytics'),('/users','users'),('/backup','backup-restore'),('/manual','manual'),('/docs','documents'),('/close','closure'),('/excel','excel')]:
+                            for path,label in [('/','dashboard'),('/receipt','receipt'),('/issue','issue'),('/transfer','transfer'),('/inventory','inventory'),('/stock','stock'),('/items','items'),('/item?id=1','item-detail'),('/analytics','analytics'),('/users','users'),('/backup','backup-restore'),('/manual','manual'),('/docs','documents'),('/close','closure'),('/excel','excel')]:
                                 response=page.goto(self.url+path); self.assertEqual(response.status,200,path)
                                 self.assertEqual(page.locator('h1').count(),1,path)
                                 self.assertNotIn('Stránka není dostupná',page.locator('body').inner_text(),path)

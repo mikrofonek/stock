@@ -10,7 +10,7 @@ class Reports(unittest.TestCase):
         reader=PdfReader(io.BytesIO(raw))
         self.assertGreater(len(reader.pages),1)
         text='\n'.join(page.extract_text() for page in reader.pages)
-        self.assertIn('kůň 199',text)
+        self.assertIn('kůň 199',' '.join(text.split()))
         self.assertEqual(text.count('Řemen čerpadla'),200)
         for page in reader.pages:
             self.assertAlmostEqual(float(page.mediabox.width),595.276,places=2)

@@ -19,6 +19,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def main():
+    (ROOT/'docs/qa').mkdir(parents=True,exist_ok=True)
     results=[]
     for variant in ('DEMO','CLEAN'):
         result={'variant':variant,'status':'FAIL','platform':platform.platform(),'python_in_path':False}

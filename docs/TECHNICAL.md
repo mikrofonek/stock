@@ -46,7 +46,7 @@ Před instalací je ověřena autentizace tagu, databáze, migrace a FIFO. Násl
 
 Pevný Host a loopback bind chrání proti DNS rebindingu. Mutace kontrolují Origin a Sec-Fetch-Site, formuláře mají CSRF včetně setup/login. Relace mají náhodné tokeny, HttpOnly a SameSite=Strict; expirují po hodině. Hesla používají PBKDF2-HMAC-SHA256/600000 a náhodnou sůl. SQL používá parametry, text HTML/PDF je escapovaný, XLSX export vynucuje textové typy proti vzorcům. Import kontroluje velikost ZIP po rozbalení, hlavičky, vzorce a reference.
 
-CSP povoluje pouze lokální skripty, lokální spojení a vložené styly stávajícího designu. Kopie DB/staging mají režim 0600, nové datové složky 0700. Výsledek vlastní bezpečnostní revize je v QA-REPORT.md; nenahrazuje nezávislý penetrační audit požadovaný DoD.
+CSP povoluje pouze lokální skripty, lokální spojení a vložené styly stávajícího designu. Na POSIX mají kopie DB/staging režim 0600 a nové datové složky 0700. Windows používá datovou složku profilu a její zděděná ACL; POSIX bity nejsou na Windows považované za ověření ACL. Výsledek vlastní bezpečnostní revize je v QA-REPORT.md; nenahrazuje nezávislý penetrační audit požadovaný DoD.
 
 ## Výkon a hranice zobrazení
 
@@ -56,4 +56,4 @@ Na 1 000 kartách / milionu pohybů se měří FIFO, dashboard, historie a analy
 
 Vývoj: `python -m pip install -r requirements.txt -r requirements-dev.txt`, potom `python app.py`. Launcher pro macOS/Windows vytvoří venv pro zdrojový projekt. Uživatelský nativní balíček Python nevyžaduje. `python build_release.py --native` vytváří varianty pro aktuální OS/architekturu. macOS používá PyInstaller a hdiutil, Windows PyInstaller a Inno Setup 6. CLEAN neobsahuje demo databázi; DEMO má oddělené úložiště.
 
-`.github/workflows/qa.yml` ověřuje Windows/macOS ARM/macOS Intel/Linux, tři browsery a nativní balíčky. Stav skutečného spuštění je vždy uveden v QA-REPORT.md. Samotné YAML není důkaz. Windows hosted runner je Windows Server a nenahrazuje provozní test klientských Windows 10/11. Zdroj: https://docs.github.com/en/actions/reference/runners/github-hosted-runners .
+`.github/workflows/qa.yml` ověřuje Windows/macOS ARM/macOS Intel/Linux, tři browsery (testovací Playwright 1.66) a nativní balíčky. Windows balíčky mají i instalační, runtime a odinstalační test na skutečném Windows runneru; protokol vždy uvádí jeho skutečnou verzi OS. Stav skutečného spuštění je vždy uveden v QA-REPORT.md. Samotné YAML není důkaz. Windows hosted runner je Windows Server a nenahrazuje provozní test klientských Windows 10/11. Zdroj: https://docs.github.com/en/actions/reference/runners/github-hosted-runners .

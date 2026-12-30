@@ -65,6 +65,8 @@ def apply(c,parsed,user):
     for sheet,table,cols in [('Karty','items',('code','name','unit')),('Partneři','partners',('name','kind')),('Umístění','locations',('warehouse','rack','shelf'))]:
         for n,r in parsed.get(sheet,[]):
             if not all(r[k] for k in cols): raise ValueError(f'{sheet}, řádek {n}: vyplňte všechna pole.')
+            if table=='items' and c.execute('SELECT 1 FROM profiles WHERE barcode=?',(r['code'],)).fetchone():
+                raise ValueError('Kód je přiřazený čtečce u jiné karty.')
             c.execute(f'INSERT INTO {table}({",".join(cols)}) VALUES({",".join("?" for _ in cols)})',[r[k] for k in cols])
     def item(code):
         r=c.execute('SELECT id FROM items WHERE code=?',(code,)).fetchone()

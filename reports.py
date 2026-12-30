@@ -5,7 +5,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 
-def build(title, headers, rows, notes=()):
+def build(title, headers, rows, notes=(), widths=None):
     from reportlab.platypus import SimpleDocTemplate, Paragraph, LongTable, TableStyle, Spacer
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.pdfbase import pdfmetrics
@@ -19,7 +19,7 @@ def build(title, headers, rows, notes=()):
     style=getSampleStyleSheet()['Normal']; style.fontName='Sklad'; style.fontSize=9; style.leading=13
     def paragraph(s): return Paragraph(escape(str(s)),style)
     data=[[paragraph(h) for h in headers]]+[[paragraph(v) for v in row] for row in rows]
-    table=LongTable(data,repeatRows=1,hAlign='LEFT',colWidths=[505/len(headers)]*len(headers))
+    table=LongTable(data,repeatRows=1,hAlign='LEFT',colWidths=widths or [505/len(headers)]*len(headers))
     table.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#eaf1f7')),('LINEBELOW',(0,0),(-1,-1),.3,colors.HexColor('#d5deeb')),('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5)]))
     def page(canvas,doc):
         canvas.saveState(); canvas.setFont('Sklad',14); canvas.setStrokeColor(colors.HexColor('#245b86')); canvas.setLineWidth(1.7)
@@ -37,16 +37,44 @@ def build(title, headers, rows, notes=()):
     return out.getvalue()
 
 
-def document(c,did,costs,money,fmt):
+def document_data(c,did,audit,money,fmt):
+    """Identical line breakdown for preview, history and A4 printing."""
     d=c.execute('SELECT d.*,p.name partner_name,u.name author FROM docs d JOIN partners p ON p.id=d.partner JOIN users u ON u.id=d.user WHERE d.id=?',(did,)).fetchone()
     if not d: raise ValueError('Doklad neexistuje.')
-    rows=[]; total=0
+    issue=d['kind']=='V'
+    title=('Výdejka ' if issue else 'Příjemka ')+d['num']
+    headers=['Číslo dílu','Název','Umístění','Počet','MJ','Cena / MJ','Celkem']
+    if issue: headers.append('Původ FIFO')
+    rows=[]; total=0; sources={}
     for r in c.execute("SELECT l.*,i.code,i.name,i.unit,o.warehouse,o.rack,o.shelf FROM lines l JOIN items i ON i.id=l.item JOIN locations o ON o.id=l.location WHERE doc=? ORDER BY l.id",(did,)):
-        total+=costs[r['id']]; rows.append((r['code']+' '+r['name'],r['warehouse']+' / '+r['rack']+' / '+r['shelf'],fmt(r['qty'])+' '+r['unit'],money(costs[r['id']])))
+        location=' / '.join((r['warehouse'],r['rack'],r['shelf']))
+        for origin,price,qty in audit[r['id']]:
+            total+=price*qty
+            unit_price=fmt(price)+' Kč' if price%10 else money(price*1000)
+            row=[r['code'],r['name'],location,fmt(qty),r['unit'],unit_price,money(price*qty)]
+            if issue:
+                if origin[1] not in sources:
+                    sources[origin[1]]=c.execute('SELECT num FROM docs WHERE id=?',(origin[1],)).fetchone()[0]
+                row.append(sources[origin[1]])
+            rows.append(row)
+    ref=None
+    if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='document_refs'").fetchone():
+        ref=c.execute('SELECT reference FROM document_refs WHERE doc=?',(did,)).fetchone()
+    detail=((' · Oprava / protokol: ' if issue else ' · Objednávka: ')+ref[0]) if ref else ''
+    return title, ['Datum pohybu: '+d['day']+' · Partner: '+d['partner_name']+' · Vystavil: '+d['author']+detail,
+                   'Celkem bez DPH: '+money(total)], headers, rows
+
+
+def document(c,did,money,fmt):
+    from fifo import replay
+    audit={}
+    replay(c,audit=audit,audit_docs={did})
+    title,notes,headers,rows=document_data(c,did,audit,money,fmt)
     trace=['Storno: '+r[0] for r in c.execute('SELECT o.num FROM operations o JOIN cancellations s ON s.operation=o.id WHERE s.source_doc=?',(did,))] if c.execute("SELECT 1 FROM sqlite_master WHERE name='cancellations'").fetchone() else []
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='corrections'").fetchone():
         trace += ['Oprava původního '+r[0]+': '+r[1] for r in c.execute('SELECT d.num,s.reason FROM corrections s JOIN docs d ON d.id=s.source_doc WHERE s.new_doc=?',(did,))]
-    return build(d['num'],['Materiál','Umístění','Množství','Hodnota FIFO'],rows,[d['day']+' · '+d['partner_name']+' · '+d['author'],'Celkem: '+money(total)]+trace)
+    widths=[56,82,73,43,29,68,71,77] if len(headers)==8 else [64,108,87,52,34,73,81]
+    return build(title,headers,rows,notes+trace,widths)
 
 
 def operation(c,oid,money,fmt):

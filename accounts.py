@@ -15,7 +15,7 @@ def create(c, name, password, role, actor, hash_password):
     return uid
 
 
-def update(c, target, role, active, actor):
+def update(c, target, role, active, actor, name=None):
     admin(c,actor)
     if role not in ('admin','worker') or active not in (0,1):
         raise ValueError('Neplatná role nebo aktivace účtu.')
@@ -24,6 +24,16 @@ def update(c, target, role, active, actor):
     if not(active and role=='admin'):
         others=c.execute("SELECT 1 FROM users u LEFT JOIN user_state s ON s.user=u.id WHERE u.id<>? AND u.role='admin' AND COALESCE(s.active,1)=1",(target,)).fetchone()
         if not others: raise ValueError('Musí zůstat alespoň jeden aktivní administrátor.')
+    if name is not None:
+        name=name.strip()
+        if not name or len(name)>100:
+            raise ValueError('Jméno musí obsahovat 1 až 100 znaků.')
+        if c.execute('SELECT 1 FROM users WHERE name=? AND id<>?',(name,target)).fetchone():
+            raise ValueError('Toto přihlašovací jméno již používá jiný účet.')
+        previous=c.execute('SELECT name FROM users WHERE id=?',(target,)).fetchone()[0]
+        if previous!=name:
+            c.execute('UPDATE users SET name=? WHERE id=?',(name,target))
+            audit(c,actor,f'Přejmenování účtu {target}: {previous} → {name}')
     c.execute('UPDATE users SET role=? WHERE id=?',(role,target))
     c.execute('INSERT INTO user_state(user,active) VALUES(?,?) ON CONFLICT(user) DO UPDATE SET active=excluded.active',(target,active))
     audit(c,actor,'Změna role/aktivace účtu '+str(target))

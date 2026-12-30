@@ -432,6 +432,14 @@ class Scheduler:
                 (self.db.parent/'backup-error.txt').write_text(self.last_error,encoding='utf-8')
                 return False
             (self.db.parent/'backup-error.txt').unlink(missing_ok=True)
+            import usb_backup
+            try:
+                usb_backup.run(self.db.parent,target)
+                (self.db.parent/'usb-error.txt').unlink(missing_ok=True)
+            except Exception as e:
+                self.last_error=str(e)
+                (self.db.parent/'usb-error.txt').write_text(self.last_error,encoding='utf8')
+                return False
             return True
 
     def run(self):

@@ -1,5 +1,6 @@
 """Flask endpoints for bounded chunk uploads and background recovery."""
 import secrets
+import re
 import threading
 from pathlib import Path
 from flask import request, jsonify, Response, session
@@ -139,7 +140,14 @@ def register(web, store):
             password = request.form.get('password', '')
             # Derivation validates the password before allocating a snapshot.
             backups.key(password, b'\0' * 16)
-            snapshot = backups.snapshot(store.DB, store.DB.parent / 'backups')
+            source=request.form.get('source','current')
+            if source=='current':
+                snapshot=backups.snapshot(store.DB,store.DB.parent/'backups')
+            elif re.fullmatch(r'(backups|pred-aktualizaci)/sklad-[0-9-]+[.]db',source):
+                snapshot=store.DB.parent/source
+                backups.verify_snapshot(snapshot)
+            else:
+                raise ValueError('Neplatný zdroj zálohy.')
             length=snapshot.stat().st_size+backups.OVERHEAD
             if length>backups.MAX_IMPORT: raise ValueError('Přenosná záloha přesahuje 5 GB.')
             response=Response(backups.encrypted_chunks(snapshot,password),mimetype='application/octet-stream',headers={'Content-Disposition':'attachment; filename="sklad.sklad"','Content-Length':str(length)})

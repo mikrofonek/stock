@@ -9,7 +9,10 @@ import bisect
 import json
 import os
 import re
-import resource
+try:
+    import resource
+except ImportError:
+    resource=None
 import secrets
 import shutil
 import sqlite3
@@ -71,7 +74,7 @@ def main():
         with closing(sqlite3.connect(source)) as c:
             salt=secrets.token_hex(16)
             c.execute('INSERT INTO users(name,salt,hash,role) VALUES(?,?,?,?)',('restored-admin',salt,app.password('LargeBackupTest123',salt),'admin'))
-            c.execute("INSERT INTO items(code,name,unit) VALUES('BOUNDARY','Test skutečné 5GB obnovy','ks')")
+            c.execute("INSERT INTO items(code,name,unit) VALUES('BOUNDARY','Test skuteÄŤnĂ© 5GB obnovy','ks')")
             c.commit()
         prefix_size=source.stat().st_size
         size=expand_sparse_database(source,backups.MAX_IMPORT)
@@ -133,12 +136,18 @@ def main():
             else:raise AssertionError('Recovery timed out')
             assert state['success'],state
             with closing(sqlite3.connect(app.DB)) as c:
-                assert c.execute("SELECT name FROM items WHERE code='BOUNDARY'").fetchone()[0]=='Test skutečné 5GB obnovy'
+                assert c.execute("SELECT name FROM items WHERE code='BOUNDARY'").fetchone()[0]=='Test skuteÄŤnĂ© 5GB obnovy'
                 assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
             assert app.DB.stat().st_size==size-backups.OVERHEAD
             assert not list((root/'uploads').glob('*'))
-            peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-            if sys.platform!='darwin':peak*=1024
+            peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None
+            if sys.platform=='win32':
+                import ctypes
+                counters=(ctypes.c_size_t*9)()
+                size=ctypes.sizeof(counters)
+                assert ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.c_void_p(-1),ctypes.byref(counters),size)
+                peak=counters[1]
+            elif sys.platform!='darwin':peak*=1024
             result.update(status='PASS',elapsed_seconds=round(time.perf_counter()-started,3),peak_rss_bytes=peak,restored_database_bytes=app.DB.stat().st_size)
             assert peak<512*1024*1024,result
         finally:

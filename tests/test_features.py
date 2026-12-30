@@ -38,12 +38,12 @@ class Features(unittest.TestCase):
         out=io.BytesIO(); w.save(out); return out.getvalue()
 
     def test_preview_atomic_documents_and_no_side_effects(self):
-        data=self.book({'Pohyby':[['import-1','P','2025-01-01','Dodavatel','A',1,'10','100',''],['import-1','P','2025-01-01','Dodavatel','A',1,'5','200','']]})
+        data=self.book({'Pohyby':[['import-1','P','2025-01-01','Dodavatel','A',1,'10','100',''],['import-2','P','2025-01-01','Dodavatel','A',1,'5','200','']]})
         with app.connect() as c:
             parsed,errors=workbooks.preview(c,data,1); self.assertEqual(errors,[])
             self.assertEqual(c.execute('SELECT COUNT(*) FROM docs').fetchone()[0],0)
             workbooks.apply(c,parsed,1)
-            self.assertEqual(c.execute('SELECT COUNT(*) FROM docs').fetchone()[0],1)
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM docs').fetchone()[0],2)
             self.assertEqual(app.replay(c)[0][(1,1)],(15000,2_000_000_000))
 
     def test_bad_last_row_does_not_save_first_row(self):
@@ -97,6 +97,79 @@ class Features(unittest.TestCase):
         r=self.client.get('/operation-pdf?id=1',base_url=self.base)
         self.assertTrue(r.data.startswith(b'%PDF'))
         with app.connect() as c:self.assertEqual(app.replay(c)[0][(1,1)][0],0)
+
+    def test_fifo_preview_history_and_pdf(self):
+        from pypdf import PdfReader
+        line=dict(csrf=self.csrf,partner=1,item0=1,loc0=1,qty0='5')
+        for day,price in [('2025-01-01','100'),('2025-01-02','120')]:
+            receipt=dict(line,day=day,price0=price)
+            self.assertIn('Číslo dílu',self.post('/receipt-preview',receipt).text)
+            self.assertEqual(self.post('/receipt',receipt).status_code,303)
+        issue=dict(line,partner=2,day='2025-01-03',qty0='10',price0='999')
+        preview=self.post('/issue-preview',issue)
+        self.assertEqual(preview.headers['X-Sklad-Preview'],'1')
+        self.assertEqual(self.post('/issue-preview',dict(issue,qty0='11')).status_code,400)
+        with app.connect() as c:
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM docs').fetchone()[0],2)
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM lines').fetchone()[0],2)
+            self.assertEqual(app.replay(c)[0][(1,1)][0],10000)
+        self.assertEqual(self.post('/issue',issue).status_code,303)
+        history=self.client.get('/docs',base_url=self.base).text.split('</section>')[0]
+        for html in (preview.text,history):
+            self.assertIn('Odběratel',html)
+            self.assertIn('1 100,00 Kč',html)
+            for price,total,origin in [('100','500','00001'),('120','600','00002')]:
+                self.assertIn(f'<td>5</td><td>ks</td><td>{price},00 Kč</td><td>{total},00 Kč</td><td>P-2025-{origin}</td>',html)
+        def pdf(n):
+            raw=self.client.get('/pdf?id='+str(n),base_url=self.base).data
+            return ' '.join(PdfReader(io.BytesIO(raw)).pages[0].extract_text().split())
+        receipt_pdf=pdf(1)
+        self.assertIn('Příjemka P-2025-00001',receipt_pdf)
+        self.assertIn('Partner: Dodavatel',receipt_pdf)
+        self.assertIn('5 ks 100,00 Kč 500,00 Kč',receipt_pdf)
+        issue_pdf=pdf(3)
+        for s in ('Výdejka V-2025-00001','Datum pohybu: 2025-01-03','Partner: Odběratel',
+                  'Číslo dílu','Název','1 100,00 Kč','5 ks 100,00 Kč 500,00 Kč','5 ks 120,00 Kč 600,00 Kč'):
+            self.assertIn(s,issue_pdf)
+        self.assertEqual(issue_pdf.count('A Ložisko'),2)
+
+    def test_row_validation_reports_position_without_partial_save(self):
+        fields=dict(csrf=self.csrf,day='2025-01-02',partner=1,
+                    item0=1,loc0=1,qty0='1',price0='1')
+        extra=dict(fields,item1=1,loc1=1,qty1='2',price1='-3')
+        for url in ('/receipt','/receipt-preview'):
+            self.assertIn('Položka 2',self.post(url,extra).text)
+        for key,value,message in [('item0','','díl'),('loc0','999','umístění'),('qty0','2,1234','množství'),('price0','-1','cenu')]:
+            with self.subTest(key=key):
+                result=self.post('/receipt-preview',dict(fields,**{key:value}))
+                self.assertEqual(result.status_code,400)
+                self.assertIn('Položka 1',result.text)
+                self.assertIn(message,result.text)
+                self.assertIn('Položka 1',self.post('/receipt',dict(fields,**{key:value})).text)
+        with app.connect() as c:
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM docs').fetchone()[0],0)
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM lines').fetchone()[0],0)
+
+    def test_empty_warehouse_points_to_required_records(self):
+        with app.connect() as c:
+            for name in ('items','locations','partners'):
+                c.execute('DELETE FROM '+name)
+        for path,kind in [('/receipt','dodavatele'),('/issue','odběratele')]:
+            body=self.client.get(path,base_url=self.base).text
+            self.assertIn('Nejdřív založte díl',body)
+            self.assertIn('Přidejte místo',body)
+            self.assertIn('přidejte '+kind,body)
+
+    def test_fifo_preview_preserves_thousandths_and_reprices_after_backdating(self):
+        line=dict(csrf=self.csrf,partner=1,item0=1,loc0=1,qty0='1')
+        self.post('/receipt',dict(line,day='2025-01-02',price0='12,345'))
+        self.post('/issue',dict(line,partner=2,day='2025-01-03'))
+        def latest():
+            return self.client.get('/docs',base_url=self.base).text.split('</section>')[0]
+        self.assertIn('12,345 Kč',latest())
+        self.post('/receipt',dict(line,day='2025-01-01',price0='0',qty0='0,125'))
+        self.assertIn('<td>0,125</td><td>ks</td><td>0,00 Kč</td>',latest())
+        self.assertIn('<td>0,875</td><td>ks</td><td>12,345 Kč</td>',latest())
 
     def test_transfer_inventory_continuing_operation_and_closure_through_forms(self):
         self.post('/receipt',{'csrf':self.csrf,'day':'2025-01-01','partner':1,'item0':1,'loc0':1,'qty0':'10','price0':'100'})
@@ -186,6 +259,33 @@ class Features(unittest.TestCase):
         with app.connect() as c:c.execute('INSERT INTO user_state(user,active) VALUES(1,0)')
         self.assertIn('Přihlášení',self.client.get('/',base_url=self.base).text)
 
+    def test_copy_upgrade_and_historical_export(self):
+        import runtime, backups, sqlite3
+        from contextlib import closing
+        original=app.DB.read_bytes()
+        dest=app.DB.parent/'new'/'sklad.db'
+        self.assertEqual(runtime.prepare_upgrade(app.DB,dest),0)
+        self.assertEqual(original,app.DB.read_bytes())
+        with closing(sqlite3.connect(dest)) as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM items').fetchone()[0],1)
+            self.assertEqual(c.execute('PRAGMA integrity_check').fetchone()[0],'ok')
+        self.assertNotEqual(runtime.prepare_upgrade(app.DB,dest),0)
+        saved=next((app.DB.parent/'pred-aktualizaci').glob('*.db'))
+        with app.connect() as c:
+            c.execute("INSERT INTO items VALUES(2,'B','Test','ks')")
+        form=dict(csrf=self.csrf,source='pred-aktualizaci/'+saved.name,password='Zaloha123')
+        response=self.post('/portable-export',form)
+        raw=response.data
+        self.assertEqual(response.mimetype,'application/octet-stream')
+        backups.restore_stream(dest,io.BytesIO(raw),len(raw),form['password'])
+        with closing(sqlite3.connect(dest)) as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM items').fetchone()[0],1)
+        with app.connect() as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM items').fetchone()[0],2)
+        self.assertIn('id="export"',self.client.get('/manual',base_url=self.base).text)
+        saved.with_suffix('.json').write_text('{}')
+        self.assertNotEqual(self.post('/portable-export',form).mimetype,'application/octet-stream')
+
     def test_manual_links_and_statistics_exports(self):
         for section in ('user','admin','technical','database'):
             r=self.client.get('/manual?section='+section,base_url=self.base)
@@ -207,4 +307,122 @@ class Features(unittest.TestCase):
         r=worker.post('/login',data={'csrf':csrf,'name':'worker','password':'Permanent123'},base_url=self.base,follow_redirects=True)
         self.assertIn('Přehled skladu',r.text)
         csrf=self.token(r.text)
+        self.assertNotIn('Upravit kartu',worker.get('/item?id=1',base_url=self.base).text)
+        worker.post('/item?id=1',data=dict(csrf=csrf,name='Zakázáno'),base_url=self.base)
+        with app.connect() as c:self.assertEqual(c.execute('SELECT name FROM items WHERE id=1').fetchone()[0],'Ložisko')
+        with worker.get('/manual',base_url=self.base) as pdf:
+            self.assertEqual(pdf.mimetype,'application/pdf')
+            self.assertTrue(pdf.data.startswith(b'%PDF'))
+        for section in ('admin','technical','database'):
+            self.assertEqual(worker.get('/manual?section='+section,base_url=self.base).status_code,403)
         self.assertEqual(worker.post('/backup-api/start',json={'size':1000},headers={'X-CSRF-Token':csrf},base_url=self.base).status_code,400)
+
+    def test_edit_card(self):
+        path='/item?id=1'
+        def edit(name,**changes):
+            return self.post(path,dict(csrf=self.csrf,name=name,**changes))
+        self.assertIn('Upravit kartu',self.client.get(path,base_url=self.base).text)
+        self.assertEqual(edit('Díl',unit='bal').status_code,303)
+        self.assertEqual(self.post('/receipt',dict(csrf=self.csrf,day='2025-01-01',partner=1,item0=1,loc0=1,qty0='1',price0='5')).status_code,303)
+        self.assertNotIn('name="unit"',self.client.get(path,base_url=self.base).text)
+        self.assertIn('nelze změnit',edit('Chyba',unit='kg').text)
+        self.assertEqual(edit('Opravený díl').status_code,303)
+        with app.connect() as c:
+            self.assertEqual(tuple(c.execute('SELECT code,name,unit FROM items').fetchone()),('A','Opravený díl','bal'))
+            self.assertEqual(app.replay(c)[0][(1,1)],(1000,5000000))
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM admin_audit WHERE action LIKE 'Úprava karty %'").fetchone()[0],2)
+
+    def test_excel_receipt_multiple_rows(self):
+        row=['P1','P','2025-01-01','Dodavatel','A',1,'10','100','']
+        data=self.book({'Karty':[['B','Pokus','ks']],'Pohyby':[row,row]})
+        with app.connect() as c:
+            parsed,errors=workbooks.preview(c,data,1)
+            self.assertEqual(errors,[])
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM items').fetchone()[0],1)
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM docs').fetchone()[0],0)
+
+    def test_stock_filters_totals_and_fifo_scope(self):
+        with app.connect() as c:
+            c.execute("INSERT INTO locations VALUES(2,'Sklad','R','P2')")
+            c.execute("INSERT INTO locations VALUES(3,'Dílna','A','P')")
+            c.execute("INSERT INTO items VALUES(2,'A-02','Ložisko','kg')")
+            for n,(item,loc,qty) in enumerate([(1,1,3),(1,2,7),(1,3,4),(2,1,2)],1):
+                c.execute("INSERT INTO docs VALUES(?,?, 'P',?,1,1)",(n,'TEST'+str(n),'2025-01-0'+str(n)))
+                c.execute("INSERT INTO lines VALUES(?,?,?,?,?,10000)",(n,n,item,loc,qty*1000))
+        def find(**params):
+            return self.client.get('/stock',query_string=params,base_url=self.base).text
+        body=find(q='lozisKO')
+        sheet=body.split('class="stock-sheet"')[1].split('</table>')[0]
+        self.assertEqual(sheet.count('<th scope="col">'),7)
+        self.assertEqual(sheet.count('<th scope="row">'),2)
+        for s in ('Sklad / R / P2 · 7 ks','Dílna / A / P · 4 ks','10,000</td><td>140,00 Kč'):
+            self.assertIn(s,sheet)
+        for s in ('14 ks','2 kg','160,00 Kč','Počet druhů<strong>2','A-02'):
+            self.assertIn(s,body)
+        self.assertIn('10 ks',find(warehouse='Sklad',day='2025-01-02'))
+        self.assertIn('3 ks',find(day='2025-01-01'))
+        self.assertIn('2 kg',find(q='a02'))
+        self.assertNotIn('14 ks',find(q='a02'))
+        body=find(warehouse='Sklad',rack='R',shelf='P2')
+        self.assertIn('<td>7 ks</td><td>—</td><td>—</td>',body)
+        self.assertIn('7 ks',body)
+        self.assertIn('100,00 Kč',body)
+        self.assertNotIn('70,00 Kč',body)
+        self.assertNotIn('A-02',body)
+        self.assertIn('Nalezeno druhů: 0',find(q='není'))
+        self.assertNotIn('<script>bad',find(q='<script>bad'))
+        with app.connect() as c:
+            c.execute("UPDATE lines SET price=12000 WHERE id=2")
+        # 3 × 10 + 7 × 12 + 4 × 10 = 154. The unit price is weighted by quantity.
+        self.assertIn('<td>14 ks</td><td>11,000</td><td>154,00 Kč</td>',find())
+        self.assertIn('<td>10 ks</td><td>11,400</td><td>114,00 Kč</td>',find(day='2025-01-02'))
+
+    def test_available_low_and_totals(self):
+        with app.connect() as c:
+            c.execute("INSERT INTO minimums VALUES(1,'Sklad',10000)")
+        get=lambda url:self.client.get(url,base_url=self.base)
+        self.assertIn('class="low-stock"',get('/').text)
+        self.post('/receipt',dict(csrf=self.csrf,day='2025-01-02',partner=1,item0=1,loc0=1,qty0='10',price0='1'))
+        self.post('/locations',dict(csrf=self.csrf,warehouse='Sklad',rack='R',shelf='P2'))
+        self.post('/transfer',dict(csrf=self.csrf,day='2025-01-03',item0=1,loc0=1,target0=2,qty0='2,125'))
+        self.assertNotIn('class="low-stock"',get('/').text)
+        self.assertIn('Celkem na všech skladech <strong>10 ks',get('/item?id=1').text)
+        self.assertEqual(get('/availability?day=2025-01-01&item=1').json['locations'],{})
+        self.assertEqual(get('/availability?day=2025-01-03&item=1').json['locations'],{'1':'7875','2':'2125'})
+        self.post('/issue',dict(csrf=self.csrf,day='2025-01-04',partner=2,item0=1,loc0=2,qty0='0,125'))
+        self.assertIn('0,125 ks',get('/').text)
+
+    def test_history_combined_filters(self):
+        for day in ('01','02'):
+            self.post('/receipt',dict(csrf=self.csrf,day='2025-01-'+day,partner=1,item0=1,loc0=1,qty0='10',price0='1'))
+        with app.connect() as c:
+            one,two=[r[0] for r in c.execute('SELECT num FROM docs ORDER BY id')]
+        def search(**kwargs):
+            return self.client.get('/docs',query_string=kwargs,base_url=self.base).text
+        body=search(q='lozis',start='2025-01-02',end='2025-01-02')
+        self.assertIn(two,body)
+        self.assertNotIn(one,body)
+        self.assertNotIn(two,search(number=one.lower()))
+        self.assertIn('Žádný doklad',search(q='zzzz'))
+        self.assertIn('Datum Od',search(start='2025-01-02',end='2025-01-01'))
+        self.post('/locations',dict(csrf=self.csrf,warehouse='Sklad',rack='R',shelf='P2'))
+        self.post('/transfer',dict(csrf=self.csrf,day='2025-01-03',item0=1,loc0=1,target0=2,qty0='1'))
+        self.assertIn('/operation-pdf',search(q='lozis',number='T-',start='2025-01-03'))
+        self.assertNotIn('/operation-pdf',search(q='zzzz'))
+
+    def test_selected_stock_files(self):
+        from pypdf import PdfReader
+        self.post('/receipt',dict(csrf=self.csrf,day='2025-01-01',partner=1,item0=1,loc0=1,qty0='3,125',price0='10'))
+        self.post('/items',dict(csrf=self.csrf,code='B',name='Nezařazený',unit='kg'))
+        self.post('/receipt',dict(csrf=self.csrf,day='2025-01-01',partner=1,item0=2,loc0=1,qty0='5',price0='10'))
+        def download(ext):
+            r=self.client.get('/stock.'+ext,query_string=dict(q='lozis',day='2025-01-01',shelf='P'),base_url=self.base)
+            return io.BytesIO(r.data)
+        book=load_workbook(download('xlsx'))
+        self.assertEqual([tuple(map(str,row)) for row in list(book['Podle dílu'].values)[1:]],[('A','Ložisko','3.125','ks')])
+        self.assertEqual(book['Umístění'].max_row,2)
+        self.assertEqual(str(book['Hodnota skladu']['D2'].value),'31.25')
+        text=' '.join(page.extract_text() for page in PdfReader(download('pdf')).pages)
+        self.assertIn('Ložisko',text)
+        self.assertIn('31,25',text)
+        self.assertNotIn('Nezařazený',text)

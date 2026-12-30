@@ -1,0 +1,21 @@
+SKLAD CLEAN | Windows 10 a 11 x64 | 0.9.2
+
+1. Před aktualizací otevřete Zálohy ve staré verzi, exportujte šifrovanou
+   zálohu na USB a restartujte Windows. SKLAD znovu nespouštějte.
+2. V Průzkumníku zvolte Extrahovat vše a spusťte SKLAD-0.9.2-CLEAN-Windows-Setup.exe
+   (celý název je v SHA256.txt). Instalátor není podepsaný. Ověřte původ.
+3. Pokud se zobrazí dotaz na převzetí, zkontrolujte nabízenou cestu.
+   Ano převede kopii dat a účtů. Ne začne v oddělené prázdné instalaci.
+   Původní verze a data zůstanou v obou případech zachované.
+   Pro jiný zdroj zvolte Ne a při prvním spuštění importujte jeho .sklad.
+4. Spouštějte nový zástupce SKLAD CLEAN (případně s číslem).
+   Po převodu použijte původní přihlášení a ověřte poslední doklady.
+   V prázdné instalaci založte správce s vlastním heslem (min. 8 znaků)
+   nebo obnovte přenosnou zálohu. Nezadávejte doklady do obou verzí.
+5. Nápovědu najdete po přihlášení v horní nabídce. Administrátor uvidí
+   cestu k datům v Zálohách. Výchozí složka je %LOCALAPPDATA%\SKLAD-data,
+   pro SKLAD CLEAN-2 je to %LOCALAPPDATA%\SKLAD-data-2.
+   Při problémech zkontrolujte startup-error.log v této složce.
+
+Aplikace funguje offline na 127.0.0.1. Zavření karty ji neukončí.
+Před odchodem se odhlaste. Odinstalování ponechá data na disku.

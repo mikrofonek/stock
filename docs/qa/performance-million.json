@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "cards": 1000,
+  "movements": 1000000,
+  "insert_seconds": 45.981,
+  "fifo_seconds": 10.858,
+  "database_bytes": 156897280,
+  "peak_rss": null,
+  "http_views": {
+    "/": {
+      "seconds": 9.065,
+      "response_bytes": 13216
+    },
+    "/docs": {
+      "seconds": 4.207,
+      "response_bytes": 42236
+    },
+    "/analytics?start=2025-01-01&end=2025-12-31": {
+      "seconds": 25.002,
+      "response_bytes": 244681
+    }
+  }
+}

@@ -1,6 +1,9 @@
 """Opt-in 1,000 cards / 1,000,000 ledger movements on temporary data."""
 import json
-import resource
+try:
+    import resource
+except ImportError:
+    resource=None
 import sys
 import tempfile
 import time
@@ -38,7 +41,7 @@ def main():
                 latency=time.perf_counter()-started; assert response.status_code==200
                 assert latency<45,(path,latency)
                 latencies[path]={'seconds':round(latency,3),'response_bytes':len(response.data)}
-            result.update(status='PASS',fifo_seconds=round(elapsed,3),database_bytes=app.DB.stat().st_size,peak_rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,http_views=latencies)
+            result.update(status='PASS',fifo_seconds=round(elapsed,3),database_bytes=app.DB.stat().st_size,peak_rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None,http_views=latencies)
     (app.BASE/'docs/qa/performance-million.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result,indent=2))
 

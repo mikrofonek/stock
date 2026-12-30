@@ -11,3 +11,5 @@ release/
 .PyInstaller/
 tmp/
 tests/fixtures/*.db
+
+/import/

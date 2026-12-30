@@ -2,7 +2,7 @@
 from collections import defaultdict
 import heapq
 
-def replay(c, until='9999-12-31', audit=None, layers=None):
+def replay(c, until='9999-12-31', audit=None, layers=None, audit_docs=None, *, collect_costs=True):
     pools=defaultdict(list); physical=defaultdict(int); costs={}; moved={}
     loc=dict(c.execute('SELECT id,warehouse FROM locations'))
     links={r[1]:r[0] for r in c.execute('SELECT out_line,in_line FROM transfers')}
@@ -33,21 +33,22 @@ def replay(c, until='9999-12-31', audit=None, layers=None):
             raise ValueError('Původní FIFO vrstvy již byly spotřebovány. Nejprve vyřešte navazující pohyby.')
         pool[:]=remaining; heapq.heapify(pool)
         return taken
-    for r in c.execute('SELECT d.id,d.kind,d.day,l.id lid,l.item,l.location,l.qty,l.price FROM docs d JOIN lines l ON l.doc=d.id WHERE d.day<=? ORDER BY d.day,d.id,l.id',(until,)):
-        lid=r['lid']; k=(r['item'],r['location']); pool=pools[(k[0],loc[k[1]])]; q=r['qty']
-        if r['kind']=='P':
-            parts=history[issue_returns[lid]] if lid in issue_returns else moved[links[lid]] if lid in links else [((r['day'],r['id'],lid),r['price'],q)]
+    for doc,kind,day,lid,item,location,q,price in c.execute('SELECT d.id,d.kind,d.day,l.id lid,l.item,l.location,l.qty,l.price FROM docs d JOIN lines l ON l.doc=d.id WHERE d.day<=? ORDER BY d.day,d.id,l.id',(until,)):
+        k=(item,location); pool=pools[(item,loc[location])]
+        if kind=='P':
+            parts=history[issue_returns[lid]] if lid in issue_returns else moved[links[lid]] if lid in links else [((day,doc,lid),price,q)]
             if sum(x[2] for x in parts)!=q: raise ValueError('Nesouhlasí množství převodu.')
             for part in parts: heapq.heappush(pool,part)
             physical[k]+=q
         else:
-            if physical[k]<q: raise ValueError('Nedostatek zásob k datu '+r['day']+' (doklad '+str(r['id'])+').')
+            if physical[k]<q: raise ValueError('Nedostatek zásob k datu '+day+' (doklad '+str(doc)+').')
             physical[k]-=q
             parts=consume_original(pool,history[receipt_returns[lid]]) if lid in receipt_returns else consume(pool,q)
             if sum(x[2] for x in parts)!=q: raise ValueError('Nesouhlasí množství storna.')
             if lid in reverse: moved[lid]=parts
-        costs[lid]=sum(price*qty for _,price,qty in parts)
-        if audit is not None: audit[lid]=parts
+        if collect_costs: costs[lid]=sum(price*qty for _,price,qty in parts)
+        if audit is not None and (audit_docs is None or doc in audit_docs):
+            audit[lid]=parts
         if lid in needed: history[lid]=parts
     if layers is not None:
         layers.update({k:sorted(v) for k,v in pools.items() if v})

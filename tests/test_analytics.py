@@ -42,3 +42,18 @@ class Analytics(unittest.TestCase):
         self.assertEqual(sorted(result['top'].values(),key=lambda r:r[0],reverse=True)[0][0],80000)
         single=analytics.extended(self.c,'2025-01-01','2025-12-31',item=1)
         self.assertEqual(single['abc'][0][3],'A')
+
+    def test_graph_matches_full_fifo_at_each_date(self):
+        self.c.execute("INSERT INTO locations VALUES(2,'B','R','P')")
+        self.add('P','2025-01-01',20,100)
+        self.add('V','2025-01-02',5)
+        ledger.transfer(self.c,'2025-02-03',1,[(1,1,2,2000)])
+        ledger.inventory(self.c,'2025-11-01','S',2025,1,[(1,1,12000,0)])
+        ledger.cancel(self.c,2,'2025-11-02','Vrácení',1)
+        for group in ('day','month','year'):
+            for warehouse in ('','S','B'):
+                points=analytics.extended(self.c,'2025-01-02','2025-12-31',warehouse,1,group)['values']
+                for day,amount in points:
+                    stock,_=app.replay(self.c,day)
+                    self.assertEqual(amount,sum(v for (_,loc),(_,v) in stock.items()
+                        if not warehouse or warehouse=={1:'S',2:'B'}[loc]))

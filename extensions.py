@@ -64,4 +64,4 @@ def import_excel(c,data):
 
 def pdf(c,did,costs,money,fmt,base):
     import reports
-    return reports.document(c,did,costs,money,fmt)
+    return reports.document(c,did,money,fmt)

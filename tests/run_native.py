@@ -25,7 +25,7 @@ def main():
         result={'variant':variant,'status':'FAIL','platform':platform.platform(),'python_in_path':False}
         with tempfile.TemporaryDirectory(prefix='sklad-native-') as td:
             root=Path(td); mount=root/'mount'; mount.mkdir(); installed=root/'Applications'/f'SKLAD-{variant}.app'
-            dmg=ROOT/'release'/f'SKLAD-0.9-dev-{variant}-macOS-{platform.machine()}.dmg'
+            dmg=ROOT/'release'/f'SKLAD-0.9.2-{variant}-macOS-{platform.machine()}.dmg'
             subprocess.run(['hdiutil','attach','-nobrowse','-readonly','-mountpoint',str(mount),str(dmg)],check=True)
             try:shutil.copytree(mount/f'SKLAD-{variant}.app',installed,symlinks=True)
             finally:subprocess.run(['hdiutil','detach',str(mount)],check=True)

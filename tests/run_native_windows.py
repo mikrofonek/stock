@@ -3,6 +3,8 @@
 A Windows Server runner is intentionally never reported as Windows 10/11.
 Only generated synthetic data is used, outside the installation directory.
 """
+import argparse
+import hashlib
 import http.cookiejar
 import json
 import os
@@ -15,6 +17,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 from contextlib import closing
 from datetime import date
 from pathlib import Path
@@ -24,13 +27,31 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def main():
     if os.name!='nt': raise RuntimeError('Tento test vyžaduje skutečný Windows systém.')
+    import winreg
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--variant',choices=['CLEAN','DEMO','both'],default='both')
+    args=parser.parse_args()
     results=[]
-    for variant in ('DEMO','CLEAN'):
+    for variant in (('DEMO','CLEAN') if args.variant=='both' else [args.variant]):
+        # Do not let a temporary test reuse a real Inno Setup installation.
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,rf'Software\Microsoft\Windows\CurrentVersion\Uninstall\SKLAD-{variant}_is1'):
+                raise RuntimeError(f'SKLAD {variant} je již nainstalovaný.')
+        except FileNotFoundError:
+            pass
         result={'variant':variant,'status':'FAIL','platform':platform.platform(),'windows_10_11_certified':False}
         with tempfile.TemporaryDirectory(prefix='sklad-native-') as td:
             root=Path(td); installed=root/'Program'; data=root/'persistent-data'
-            setup=ROOT/'release'/f'SKLAD-0.9-dev-{variant}-Windows-Setup.exe'
-            subprocess.run([str(setup),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',f'/DIR={installed}',f'/LOG={root / "install.log"}'],check=True,timeout=120)
+            setup=ROOT/'release'/f'SKLAD-0.9.2-{variant}-Windows-Setup.exe'
+            if variant=='CLEAN':
+                with zipfile.ZipFile(setup.parent/'SKLAD-Windows-10-x64.zip') as archive:
+                    assert set(archive.namelist())=={setup.name,'CTETE.txt','SHA256.txt'}
+                    assert archive.testzip() is None
+                    setup=Path(archive.extract(setup.name,root))
+                    result['setup_sha256']=hashlib.sha256(setup.read_bytes()).hexdigest()
+                    assert result['setup_sha256']==archive.read('SHA256.txt').decode().split()[0]
+            install=[str(setup),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',f'/DIR={installed}',f'/LOG={root / "install.log"}']
+            subprocess.run(install,check=True,timeout=120)
             executable=installed/f'SKLAD-{variant}.exe'
             assert executable.is_file()
             metadata=json.loads((installed/'_internal/distribution.json').read_text('utf-8'))
@@ -78,10 +99,30 @@ def main():
                 result.update(status='PASS',initial_cards=initial,pdf_export=True,xlsx_export=True,python_in_path=False)
             finally:
                 process.terminate(); process.wait(timeout=30)
-            subprocess.run([str(installed/'unins000.exe'),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'],check=True,timeout=120)
+            uninstall=[str(installed/'unins000.exe'),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART']
+            subprocess.run(uninstall,check=True,timeout=120)
             assert not executable.exists()
             assert (data/'sklad.db').is_file()
             result['data_survived_uninstall']=True
+            if variant=='CLEAN':
+                subprocess.run(install,check=True,timeout=120)
+                process=subprocess.Popen([str(executable)],env=env)
+                try:
+                    client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+                    deadline=time.monotonic()+60
+                    while True:
+                        try:body=get().decode();break
+                        except OSError:
+                            if time.monotonic()>deadline or process.poll() is not None:raise
+                            time.sleep(.2)
+                    assert 'První spuštění' not in body
+                    assert 'Přehled skladu' in post('/login',{'name':'native-admin','password':'SyntheticNative123!'})
+                    assert 'NATIVE-001' in get('/items').decode()
+                    assert get('/pdf?id=1').startswith(b'%PDF')
+                    result['reinstall_preserved_login_card_receipt']=True
+                finally:
+                    process.terminate(); process.wait(timeout=30)
+                    subprocess.run(uninstall,check=True,timeout=120)
         results.append(result)
     folder=ROOT/'docs/qa'; folder.mkdir(parents=True,exist_ok=True)
     (folder/'native-windows.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')

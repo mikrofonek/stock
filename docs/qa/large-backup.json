@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "method": "actual HTTP/Waitress, valid SQLite sparse freelist",
+  "limit_bytes": 5000000000,
+  "transferred_bytes": 4999999548,
+  "elapsed_seconds": 80.737,
+  "peak_rss_bytes": 104570880,
+  "restored_database_bytes": 4999999488
+}
